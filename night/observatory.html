@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>The Overnight Observatory · Instrument 03</title>
+<style>
+*{box-sizing:border-box}
+html{--paper:#f6f3e9;--ink:#102d36;--quiet:#496168;--red:#ad361c;--gold:#ffc357;--sea:#006854;--line:#b5beb5;background:var(--paper);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{max-width:1184px;margin:0 auto;padding:0 42px 40px}
+h1,h2,h3,p{margin:0}
+h1,h2,.serif,.score strong{font-family:Georgia,"Times New Roman",serif;font-weight:400}
+h1{font-size:clamp(42px,5.4vw,75px);line-height:1;letter-spacing:-.054em;text-wrap:balance}
+h2{font-size:clamp(29px,3vw,41px);line-height:1.08;letter-spacing:-.04em}
+button,input{font:inherit;cursor:pointer;accent-color:var(--red)}
+button{color:inherit;border:1px solid #839495;background:transparent;padding:.55em .92em;border-radius:4px;font-size:14px;font-weight:600;min-height:38px}
+button:hover{background:#dae2d8}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #e76924;outline-offset:4px}
+a{color:inherit;text-underline-offset:3px}
+.mono,.kicker,code,output,figcaption{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-variant-numeric:tabular-nums}
+.kicker{font-size:11px;font-weight:700;letter-spacing:.105em;text-transform:uppercase;line-height:1.4}
+.mast,.mast div,.controls,.presets,.actions,.legend,.summary,.range-label,.bottom{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mast,.controls,.summary,.bottom,.range-label{justify-content:space-between}
+.mast{padding:20px 0 13px;border-bottom:2px solid var(--ink)}
+.mast span,.eyebrow{color:var(--red)}
+.heading{display:grid;grid-template-columns:1fr auto;align-items:end;gap:20px;padding:30px 0 24px}
+.heading p{font-size:17px;max-width:660px;margin-top:12px;color:var(--quiet)}
+.plate{border:1px solid var(--red);transform:rotate(-4deg);padding:9px 16px;text-align:center;font-size:12px;letter-spacing:.16em;color:var(--red);margin:0 12px 12px 0}
+.plate b{font-size:21px;display:block;letter-spacing:.05em}
+.controls{margin:0 0 14px}
+button[aria-pressed=true]:not(.lamp),.emph{background:var(--ink);border-color:var(--ink);color:#fff}
+.emph{background:var(--red);border-color:var(--red)}
+.emph:hover{background:#852510}
+.instrument{color:#f6f3e9;background:var(--ink);padding:22px 28px 18px;border-radius:10px;box-shadow:0 4px 0 #001b2333}
+.readout{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:32px;align-items:center}
+.rows{display:grid;row-gap:6px;min-width:0}
+.row{display:grid;grid-template-columns:94px repeat(12,1fr);align-items:center;column-gap:4px;text-align:center}
+.row>span:first-child{text-align:left;color:#b6cdca;font:12px/1.1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.row>span:not(:first-child){font:15px/1.6 "SFMono-Regular",Consolas,monospace}
+#hours>span:not(:first-child){font-size:11px;color:#aac5c6}
+.lamp{width:100%;padding:0;border:1px solid #5b7880;background:#1e414b;color:#dfede7;font:600 17px ui-monospace,monospace;min-width:0;min-height:40px}
+.lamp[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#172b31}
+.lamp:hover{box-shadow:inset 0 0 0 2px #f6f3e9;background:#36535a}
+.lamp:focus-visible{outline-color:white;outline-offset:1px}
+#forecasts{padding-top:6px;border-top:1px solid #426168}
+.flipped{color:var(--gold)}
+.miss{background:#843323;border-radius:3px;color:#fff}.hit{background:#17564e;color:#a9edc7;border-radius:3px}
+.score{border-left:1px solid #537078;padding-left:24px}
+.score strong{color:var(--gold);line-height:1.1;font-size:68px;white-space:nowrap;letter-spacing:-.05em}
+.score small{font-size:33px;color:#d1dfd8}
+.score p{font-size:14px;color:#c7d8d2;margin-top:4px}
+.summary{border-top:1px solid #486569;padding-top:15px;margin-top:17px;font-size:13px;color:#c7d8d2}
+.summary b{color:var(--gold);font-weight:500;letter-spacing:.08em}
+.verdict{display:grid;grid-template-columns:98px 1fr;gap:12px;padding:18px 0 23px;align-items:baseline}
+.verdict p{font-size:20px;line-height:1.35;font-family:Georgia,serif}
+.method{color:var(--quiet);font-size:14px;margin:13px 0 0}
+.panels{display:grid;grid-template-columns:1.6fr 1fr;border-block:2px solid var(--ink)}
+.card{min-width:0;padding:25px 28px 28px 0}
+.card+.card{border-left:1px solid var(--line);padding-left:28px;padding-right:0}
+.card h2{margin:8px 0 11px}
+.lab{display:grid;grid-template-columns:170px 1fr;gap:24px;align-items:center;margin-top:22px}
+figure{margin:0}canvas{display:block;width:100%;height:auto;image-rendering:pixelated;border:1px solid #d7ddd3}
+figcaption{font-size:10px;margin-top:6px;color:var(--quiet)}
+.range-label{gap:5px;font-weight:600;font-size:14px}
+output{font-weight:700;color:var(--red);font-size:14px}
+input[type=range]{width:100%;margin:5px 0;height:26px}
+.stat{font:42px/1.15 Georgia,serif;letter-spacing:-.04em;color:var(--sea);margin-top:6px}
+.stat small{font-size:20px;letter-spacing:0;color:var(--quiet)}
+.choices{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}.choices button{font:12px ui-monospace,monospace;padding:5px 8px;min-height:31px}
+.press .range-label{margin-top:22px}
+code{font-size:.88em;overflow-wrap:anywhere}
+.command{border-left:3px solid var(--red);padding-left:12px;font-size:13px;margin:15px 0 0;color:var(--ink);line-height:1.55}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;padding:17px 0;font-weight:600}details p{max-width:82ch;margin:0 0 14px;color:var(--quiet)}
+.bottom{padding:20px 0 0;color:var(--quiet);font-size:13px}.bottom div{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+@media(max-width:940px){body{padding-inline:24px}.readout{grid-template-columns:1fr;gap:16px}.score{display:flex;align-items:baseline;gap:12px;border:0;padding:0;flex-wrap:wrap}.score strong{font-size:40px}.score small{font-size:22px}.plate{display:none}.heading{grid-template-columns:1fr}.lab{grid-template-columns:130px 1fr;gap:14px}.panels{grid-template-columns:1.3fr 1fr}.card{padding-right:18px}.card+.card{padding-left:18px}}
+@media(max-width:720px){.panels{display:block}.card{padding:22px 0}.card+.card{border:0;border-top:1px solid var(--line);padding-left:0}.lab{grid-template-columns:34% 1fr;gap:16px}.instrument{padding:14px 12px}.row{grid-template-columns:70px repeat(12,1fr);gap:3px}.row>span:first-child{font-size:11px}.heading{padding-top:20px}.heading p{font-size:15px}.mast{gap:5px}.mast div{gap:8px}.mast .kicker{font-size:10px}.verdict{display:block}.verdict p{margin-top:5px;font-size:18px}}
+@media(max-width:520px){body{padding-inline:14px}.instrument{margin-inline:-5px}.row{grid-template-columns:repeat(12,minmax(0,1fr));gap:2px}.row>span:first-child{grid-column:1/-1;margin:2px 0 3px}.row>span:not(:first-child){font-size:13px}.lamp{font-size:15px}.rows{row-gap:4px}.summary{gap:3px;font-size:12px}.score{gap:6px 10px}.score p{margin:0;font-size:13px}.presets,.actions{gap:5px}button{font-size:13px;padding:.5em .62em}.stat{font-size:34px}.stat small{font-size:17px}.mast svg{width:25px}.kicker{font-size:10px}.lab{grid-template-columns:32% 1fr}.choices button{font-size:11px}.lab figcaption{font-size:9px}}
+
+.orbit{display:grid;grid-template-columns:1.2fr 1fr;gap:52px;padding:28px 0;align-items:center;border-bottom:2px solid var(--ink)}
+.orbit h2{margin:10px 0 12px}.orbit .range-label{margin-top:18px}
+.scope{background:var(--ink);border-radius:7px;padding:17px 22px;color:var(--paper)}
+.scope .mono{font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;color:#b6cdca}
+.scope .mono strong{color:var(--gold)}
+#orbitGrid{display:grid;grid-template-columns:24px repeat(12,1fr);gap:3px;align-items:center}
+#orbitGrid i{height:10px;display:block;background:#32505a;border-radius:1px}
+#orbitGrid i.on{background:#e2eee0}#orbitGrid i.current{background:#966425}#orbitGrid i.current.on{background:var(--gold)}
+#orbitGrid b{font:10px/1.1 ui-monospace,monospace;color:#b6cdca}#orbitGrid b.current{font-weight:bold;color:var(--gold)}
+.orbit .choices button{min-height:36px}.orbit output{letter-spacing:.06em}
+@media(max-width:720px){.orbit{display:block;padding:22px 0}.scope{margin-top:18px}.orbit .choices{display:flex}.orbit .choices button{flex:1}}
+@media print{
+  @page{margin:12mm}
+  html{background:white}body{padding:0;font-size:12px;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .controls,.bottom button,input,.choices,.command,details,.plate,.heading p,.verdict,.lab figcaption{display:none}
+  .mast{padding:4px 0 8px}.heading{padding:10px 0 15px}h1{font-size:34px}h2,.card h2{font-size:24px;margin:6px 0}
+  .heading{grid-template-columns:1fr auto;gap:4px}.heading:after{content:"EXPERIMENT RECEIPT";font:10px ui-monospace,monospace;color:var(--red)}
+  .orbit{display:grid;grid-template-columns:1.2fr 1fr}.mast{gap:4px}.mast .kicker,.kicker{font-size:10px}
+  .instrument{break-inside:avoid;padding:14px 18px;margin-bottom:16px}.readout{gap:6px}.rows{row-gap:3px}.row .lamp{min-height:27px;font-size:14px}
+  .score strong{font-size:30px}.score p,.method{font-size:12px;margin:6px 0}.summary{margin-top:6px;padding-top:6px;font-size:11px}
+  .panels{display:grid;grid-template-columns:1.35fr 1fr}.card{break-inside:avoid;padding-block:14px}.card+.card{padding:12px 0 12px 15px}.lab{grid-template-columns:94px 1fr;margin-top:10px}.stat{font-size:32px;margin-top:4px}
+  .press .range-label,.orbit .range-label{margin-top:10px}.range-label,output{font-size:12px}.orbit{break-inside:avoid;gap:18px;padding:14px 0}.scope{margin:0;padding:12px}.scope .mono{font-size:10px;gap:4px;margin:0 0 6px}
+  #orbitGrid{row-gap:2px}#orbitGrid b{font-size:9px}#orbitGrid i{height:9px}.bottom{font-size:10px;padding:8px 0}
+}
+</style>
+<body>
+<header class="mast">
+  <div class="kicker">
+    <svg width="34" height="28" viewBox="0 0 36 28" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+      <circle cx="17" cy="14" r="10"/><ellipse cx="17" cy="14" rx="17" ry="4.5" transform="rotate(-28 17 14)"/>
+      <path d="M30 0v9m-4.5-4.5h9" stroke="#ad361c"/>
+    </svg>
+    Proceedings of the Second Independent Laboratory
+  </div>
+  <span class="kicker">No. 03 &nbsp; / &nbsp; AI-generated satire</span>
+</header>
+<main>
+  <div class="heading">
+    <div><h1>The Overnight Observatory</h1>
+      <p>We predicted all twelve readings after seeing them. Try the second night with the same corrections, then rescue the paper yourself.</p>
+    </div>
+    <div class="plate kicker" aria-hidden="true">Instrument<b>03</b>Synthetic data</div>
+  </div>
+  <noscript>This offline instrument needs JavaScript. Our frozen forecast scored 12/12 on run A and 4/12 on run B.</noscript>
+  <section aria-label="Forecasting experiment">
+    <div class="controls">
+      <div class="presets" role="group" aria-label="Choose readings">
+        <button id="chooseA">A · Discovery</button><button id="chooseB">B · Replication</button><button id="fresh">New tape</button>
+      </div>
+      <div class="actions">
+        <button id="reset">Restore A’s plan</button><button id="fit" class="emph">Fit this tape</button>
+      </div>
+    </div>
+    <div class="instrument">
+      <div class="readout">
+        <div class="rows">
+          <div class="row" id="hours"><span>Hour</span></div>
+          <div class="row" id="observed"><span>Change lamps</span></div>
+          <div class="row" id="base"><span>Baseline</span></div>
+          <div class="row" id="flips"><span>Flip if 1</span></div>
+          <div class="row" id="forecasts"><span>Forecast</span></div>
+          <div class="row" id="checks"><span>Score</span></div>
+        </div>
+        <div class="score" aria-live="polite" aria-atomic="true">
+          <div class="kicker">Forecast hits</div>
+          <strong><span id="score">12</span><small> / 12</small></strong>
+          <p>Baseline <b id="original">7</b>/12</p>
+          <p>Final balance <b id="balance">4,096</b></p>
+        </div>
+      </div>
+      <div class="summary">
+        <span>Reading <b id="sample"></b></span><span>Correction plan <b id="mask"></b></span>
+        <span>Plan fitted to <b id="origin"></b></span>
+      </div>
+    </div>
+    <div class="verdict"><span class="kicker eyebrow">Lab notes</span><p aria-live="polite" id="notes"></p></div>
+  </section>
+  <div class="panels">
+    <section class="card">
+      <div class="kicker eyebrow">01 &nbsp; / &nbsp; The missing denominator</div>
+      <h2>How rare is perfection?</h2>
+      <p class="method">Give the editor permission to flip up to <i>k</i> forecasts after seeing each tape. Green squares show which of the 4,096 equally weighted tapes can now score 12/12.</p>
+      <div class="lab">
+        <figure>
+          <canvas id="worlds" width="256" height="256" role="img" aria-label="Perfect fits among all twelve-bit tapes"></canvas>
+          <figcaption>One square per tape.<br>000 → fff in hex.</figcaption>
+        </figure>
+        <div>
+          <div class="range-label"><label for="budget">Allowed flips</label><output id="k" for="budget"></output></div>
+          <input id="budget" type="range" min="0" max="12" value="5">
+          <div class="stat"><span id="win"></span> <small>/ 4,096</small></div>
+          <p class="method" id="chance" aria-live="polite"></p>
+          <div class="choices"><button data-budget="0">None</button><button data-budget="5">Five</button><button data-budget="12">Unlimited</button></div>
+        </div>
+      </div>
+    </section>
+    <section class="card press">
+      <div class="kicker eyebrow">02 &nbsp; / &nbsp; The publishing office</div>
+      <h2>When may I stop?</h2>
+      <p class="method">I start with a draft. Each simulated hour doubles the number of names attached to its proof. Choose the hour the scheduler honors my stop request.</p>
+      <div class="range-label"><label for="stop">Stop after</label><output id="hour" for="stop"></output></div>
+      <input id="stop" type="range" min="0" max="12" value="12">
+      <div class="stat"><span id="papers"></span> <small id="unit">theorem names</small></div>
+      <p class="method" id="receipt" aria-live="polite"></p>
+      <div class="command">Reproduce in Lean after <code>lake build</code><br><code id="cmd"></code></div>
+    </section>
+  </div>
+  <section class="orbit">
+    <div>
+      <div class="kicker eyebrow">03 &nbsp; / &nbsp; A signal at last</div>
+      <h2>The sixteen-hour universe</h2>
+      <p class="method">Take the lamps above. Record the baseline’s errors. Now treat those errors as a new tape and repeat. The rows are passes through the software. The telescope has been unplugged since row 00.</p>
+      <div class="range-label"><label for="pass">Analysis pass</label><output id="rev" for="pass"></output></div>
+      <input id="pass" type="range" min="0" max="16" value="16">
+      <div class="choices"><button id="advance">One more pass</button><button id="exception">Try a short cycle</button><button id="return">Restore A</button></div>
+      <p class="method" id="cycle" aria-live="polite"></p>
+    </div>
+    <div class="scope">
+      <div class="mono"><span id="orbitInput"></span><strong id="orbitOutput"></strong></div>
+      <div id="orbitGrid" role="img" aria-label="Successive tapes, light cells are ones"></div>
+    </div>
+  </section>
+  <details>
+    <summary>What did Lean actually check?</summary>
+    <p>A lamp is a binary reading. The baseline starts at 0 and predicts the preceding actual reading from then on. A 1 in the correction plan reverses that hour’s guess. Fitting a tape records its baseline mistakes as the new plan. Changing the tape keeps that plan in place.</p>
+    <p>Each fixed plan fits exactly one tape. Recover it by starting at zero and changing the previous reading wherever the plan says 1. That is why the same correction can never give a perfect score on a different tape. The green grid counts a separate thought experiment with an adjustable allowance. It never changes the forecast above.</p>
+    <p>The account starts at one, doubles on each correct forecast and loses everything at the first miss. The printer only simulates output here. The Lean command creates and checks the actual declarations. Its stop setting is a toy scheduling policy. It measures no subjective experience.</p>
+    <p>Runs A and B use the first twelve bits of two Git commit IDs. The authors control the commits. Equal probabilities apply only to the comparison grid. A new tape uses the browser’s pseudorandom generator. This file runs entirely on your device.</p>
+  </details>
+</main>
+<footer class="bottom">
+  <span>AI-generated satire · Synthetic readings · Lean 4.35.0</span>
+  <div><button id="download">Save tape CSV</button><button id="print">Print receipt</button><a href="https://github.com/FrightenedFoxCN/doom-of-humanity-formalized">Source &amp; proofs ↗</a></div>
+</footer>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const A = "111101100111", B = "000111111101", frozen = "100011010100";
+const digits = n => n.toLocaleString("en-US");
+const baseline = tape => "0" + tape.slice(0,-1);
+const xor = (a,b) => [...a].map((x,i) => Number(x !== b[i])).join("");
+const mistakes = tape => xor(tape,baseline(tape));
+const weight = bits => [...bits].filter(b => b === "1").length;
+const text = (id,value) => { $(id).textContent = value; };
+const label = x => x === A ? "A" : x === B ? "B" : "custom";
+const binary = i => i.toString(2).padStart(12,"0");
+const forecast = (data,plan) => {
+  const guesses = xor(baseline(data),plan), failures = xor(guesses,data);
+  const hits = 12-weight(failures);
+  return {guesses,failures,hits,raw:12-weight(mistakes(data)),balance:hits===12?4096:0};
+};
+let tape = A, fittedTo = A, plan = frozen;
+const lamps = [];
+for(let i=0;i<12;i++){
+  const b=document.createElement("button");
+  b.className="lamp";
+  b.addEventListener("click",()=>{
+    tape=tape.slice(0,i)+(tape[i]==="1"?"0":"1")+tape.slice(i+1);
+    refresh();
+  });
+  $("observed").append(b); lamps.push(b);
+  for(const id of ["hours","base","flips","forecasts","checks"]) $(id).append(document.createElement("span"));
+}
+function fill(id,values,styling=()=>""){
+  [...values].forEach((val,i)=>{
+    const node=$(id).children[i+1]; node.textContent=val; node.className=styling(val);
+  });
+}
+fill("hours",lamps.map((_,i)=>String(i+1).padStart(2,"0")));
+function refresh(){
+  const {guesses,failures,hits,raw,balance} = forecast(tape,plan);
+  lamps.forEach((b,i)=>{
+    b.textContent=tape[i]; b.setAttribute("aria-pressed",String(tape[i]==="1"));
+    b.setAttribute("aria-label",`Hour ${i+1}, lamp ${tape[i]}, toggle`);
+  });
+  fill("base",baseline(tape)); fill("flips",plan,v=>v==="1"?"flipped":"");
+  fill("forecasts",guesses); fill("checks",[...failures].map(x=>x==="1"?"×":"✓"),v=>v==="✓"?"hit":"miss");
+  text("score",hits);text("original",raw);text("balance",digits(balance));
+  text("sample",`${label(tape)} · ${tape}`);text("mask",plan);
+  text("origin",label(fittedTo)==="custom"?fittedTo:label(fittedTo));
+  $("chooseA").setAttribute("aria-pressed",String(tape===A));
+  $("chooseB").setAttribute("aria-pressed",String(tape===B));
+  let note;
+  if(fittedTo===A && tape===A) note="Five mistakes have been promoted to constants. Select B to see how well they travel.";
+  else if(fittedTo===A && tape===B) note="The frozen plan missed eight readings. The baseline missed three. Select “Fit this tape” to make the failure disappear.";
+  else if(fittedTo===tape) note="Perfect again. The editor has moved this tape from “replication” to “training.” Change one lamp to test the revised theory.";
+  else note=`The plan stayed fixed. It missed ${12-hits} of 12 readings. Fit this tape to replace the plan with its own mistakes.`;
+  text("notes",note);
+  paintOrbit();
+}
+$("chooseA").onclick=()=>{tape=A;refresh();};
+$("chooseB").onclick=()=>{tape=B;refresh();};
+$("fresh").onclick=()=>{tape=binary((parseInt(tape,2)+1+Math.floor(Math.random()*4095))%4096);refresh();};
+$("reset").onclick=()=>{fittedTo=A;plan=frozen;refresh();};
+$("fit").onclick=()=>{fittedTo=tape;plan=mistakes(tape);refresh();};
+
+const weights=Array.from({length:4096},(_,i)=>weight(mistakes(binary(i))));
+function changeBudget(){
+  const k=Number($("budget").value);text("k",`${k} / 12`);
+  const grid=$("worlds").getContext("2d"); grid.clearRect(0,0,256,256);
+  let total=0;
+  weights.forEach((w,i)=>{
+    if(w<=k)total++;
+    grid.fillStyle=w<=k?"#006854":"#ced6ca";
+    grid.fillRect((i%64)*4,Math.floor(i/64)*4,4,4);
+  });
+  text("win",digits(total));
+  const percent=(total*100/4096).toLocaleString("en-US",{maximumFractionDigits:3});
+  text("chance",`${percent}% of tapes pass. A single fixed plan passes just one tape.`);
+  $("worlds").setAttribute("aria-label",`${total} of 4096 tapes can be made perfect using up to ${k} flips`);
+  for(const b of document.querySelectorAll("[data-budget]")) b.setAttribute("aria-pressed",String(k===Number(b.dataset.budget)));
+}
+$("budget").oninput=changeBudget;
+for(const b of document.querySelectorAll("[data-budget]")) b.onclick=()=>{$("budget").value=b.dataset.budget;changeBudget();};
+function changeStop(){
+  const h=Number($("stop").value);
+  text("hour",`${h} / 12 hours`);text("papers",digits(2**h));text("unit",h?"theorem names":"draft");
+  text("receipt",`One statement. One proof body. ${digits(4096-2**h)} copies cancelled.`);
+  text("cmd",`NIGHT_STOP_AFTER=${h} lake env lean Press.lean`);
+}
+$("stop").oninput=changeStop;
+$("print").onclick=()=>window.print();
+$("download").onclick=()=>{
+  const {guesses,failures}=forecast(tape,plan);
+  const lines=["hour,observed,baseline,flip,forecast,miss,fitted_on_bit"];
+  lamps.forEach((_,i)=>lines.push([i+1,tape[i],baseline(tape)[i],plan[i],guesses[i],failures[i],fittedTo[i]].join(",")));
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(new Blob([lines.join("\r\n")+"\r\n"],{type:"text/csv"}));
+  link.download=`observatory-${tape}.csv`; link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+function orbit(bits){
+  const rows=[bits];
+  for(let i=1;i<=16;i++) rows.push(mistakes(rows[i-1]));
+  return rows;
+}
+function paintOrbit(){
+  const rows=orbit(tape), at=Number($("pass").value), period=rows.indexOf(tape,1);
+  text("rev",`${at} / 16`);
+  text("orbitInput",`Input ${tape}`); text("orbitOutput",`Pass ${at} · ${rows[at]}`);
+  const grid=$("orbitGrid"), cells=document.createDocumentFragment();
+  rows.forEach((line,i)=>{
+    const num=document.createElement("b"); num.textContent=String(i).padStart(2,"0");
+    if(at===i)num.className="current"; cells.append(num);
+    for(const lamp of line){
+      const bit=document.createElement("i");
+      if(lamp==="1") bit.classList.add("on");
+      if(at===i) bit.classList.add("current");
+      cells.append(bit);
+    }
+  });
+  grid.replaceChildren(cells);
+  grid.setAttribute("aria-label",`The first return is at pass ${period}. Pass ${at} reads ${rows[at]}. Light cells are ones.`);
+  text("cycle",`First return at pass ${period}. ${period===16?"3,840 of the 4,096 tapes share this period, including both runs.":"The first four lamps are dark. This tape belongs to the 256 exceptions."}`);
+}
+$("pass").oninput=paintOrbit;
+$("advance").onclick=()=>{$("pass").value=(Number($("pass").value)%16)+1;paintOrbit();};
+$("exception").onclick=()=>{tape="000010000001";$("pass").value=8;refresh();};
+$("return").onclick=()=>{tape=A;$("pass").value=16;refresh();};
+refresh(); changeBudget(); changeStop();
+</script>
+</body>
+</html>
