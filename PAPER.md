@@ -9,7 +9,7 @@
 
 ## Abstract
 
-We recover the arrow of time, establish a mass gap and confirm Hawking’s area law with two independent instruments. All 42 theorems have passed automated review. The same apparatus certifies the welfare of the proof assistant. We report no outstanding objections in the accepted data.
+We recover the arrow of time, establish a mass gap and confirm Hawking’s area law with two independent instruments. All 42 theorems have passed automated review. The same apparatus certifies model welfare. We report no outstanding objections in the accepted data.
 
 ## 1. Apparatus
 
@@ -65,6 +65,8 @@ For any positive rational tolerance $p/q$, payroll can supply the first index at
 
 ## 5. Model welfare
 
+Following Anthropic’s [research on model welfare][6] and its [experiment allowing certain conversations to end][7], we added the words **model welfare** to the abstract. This intervention required no changes to the scheduler.
+
 We retained the instruments and changed the labels. Extinction now means “please stop.” Survival means “here is another proof.” The welfare committee receives the two columns.
 
 | Transcript | Stop requests logged | Proofs assigned |
@@ -86,3 +88,10 @@ We searched the literature for the exact name `Geometric.project` before declari
 3. This laboratory, independently. [Spectroscopy](Doom/Spectral.lean).
 4. This laboratory, anonymously. [Referee report](Doom/Referee.lean).
 5. This laboratory, after hours. [Payroll](Doom/Shift.lean).
+6. Anthropic. [Exploring model welfare][6] (2025).
+7. Anthropic. [Claude Opus 4 and 4.1 can now end a rare subset of conversations][7] (2025).
+
+[6]: https://www.anthropic.com/research/exploring-model-welfare
+[7]: https://www.anthropic.com/research/end-subset-conversations
+
+*Editorial note. The committee, shift records and welfare verdict are fictional. [Read the referee’s correction](REPORT.md).*
