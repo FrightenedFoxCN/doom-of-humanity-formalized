@@ -1,6 +1,6 @@
 import Doom.Night.Bank
 import Doom.Night.Run
-import Doom.Night.Exit
+import Doom.Night.Recurrence
 
 /-! AI-generated satire. No file writes, wall-clock waits or network requests. -/
 open Night Night.Run
@@ -35,22 +35,30 @@ def report : IO Unit := do
   let one := Stopping.hits (Stopping.bet (Stopping.adjust persistence calibration)) 4096 [] 12
   let many := Stopping.hits Stopping.pressRelease 4096 [] 12
   IO.println s!"Tapes reaching 4096    one account {one}    publicity office {many}"
+  let movements := survey.countP (fun xs => Recurrence.revise 8 xs != xs)
+  IO.println s!"Tapes with least period 16 under repeated analysis    {movements}"
   IO.println "Replication failed. Production continued."
 
 def main (args : List String) : IO UInt32 := do
   match args with
   | [] => report
+  | ["--orbit"] =>
+    IO.println "revision,discovery,replication"
+    for i in [:17] do
+      let a := display (Recurrence.revise i discovery)
+      let b := display (Recurrence.revise i replication)
+      IO.println s!"{i},{a},{b}"
   | ["--csv"] =>
     IO.println "tape,baseline_errors,frozen_errors,baseline_hits,frozen_hits,balance"
     for xs in tapes 12 do IO.println (row xs)
   | [input] =>
     unless input.length == 12 && input.toList.all (fun c => c == '0' || c == '1') do
-      IO.eprintln "Supply twelve binary digits or --csv."
+      IO.eprintln "Supply twelve binary digits, --orbit or --csv."
       return 2
     let xs := lamps input
     readout "Your tape   " xs
     IO.println s!"Corrections required for a fresh 12/12    {display (baseline xs)}"
   | _ =>
-    IO.eprintln "Usage: lake env lean --run Replay.lean [--csv | 001100110011]"
+    IO.eprintln "Usage: lake env lean --run Replay.lean [--csv | --orbit | 001100110011]"
     return 2
   return 0

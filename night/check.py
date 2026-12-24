@@ -73,6 +73,27 @@ def verify_census(frozen):
     print("All 4,096 tapes, 13 score bins, 2 examples and 1 failed replication reproduced.")
 
 
+def verify_orbits():
+    histogram = Counter()
+    for start in range(2**N):
+        x = start
+        for period in range(1, 17):
+            x ^= x >> 1
+            if x == start:
+                histogram[period] += 1
+                break
+    require(histogram == {1: 2, 2: 2, 4: 12, 8: 240, 16: 3840}, "Period spectrum changed")
+    output = command("lake", "env", "lean", "--run", "Replay.lean", "--orbit")
+    rows = csv.DictReader(io.StringIO(output))
+    a, b = int(tape(RUN_A), 2), int(tape(RUN_B), 2)
+    for i, row in zip(range(17), rows, strict=True):
+        require(row == {"revision": str(i), "discovery": f"{a:012b}", "replication": f"{b:012b}"},
+                f"Wrong orbit at revision {i}")
+        a ^= a >> 1
+        b ^= b >> 1
+    print("Both records repeat after 16 passes. So do 3,838 other records.")
+
+
 def verify_audit():
     audit = command("lake", "env", "lean", "Audit.lean")
     actual = {s.split()[1] for s in audit.splitlines() if s.startswith("checked ")}
@@ -108,6 +129,7 @@ def main():
     require(frozen == f"{a ^ (a >> 1):012b}", "The corrections differ from the first run")
     command("lake", "build")
     verify_census(int(frozen, 2))
+    verify_orbits()
     verify_audit()
     verify_printer(args.full)
 

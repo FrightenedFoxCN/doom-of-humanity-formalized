@@ -1,6 +1,7 @@
 import Lean
 import Doom.Milestone
 import Doom.Night.Run
+import Doom.Night.Recurrence
 import Doom.Night.Bank
 import Doom.Night.Exit
 
