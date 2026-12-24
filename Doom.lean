@@ -2,6 +2,7 @@
 inductive Fate where
   | doom
   | survival
+  deriving DecidableEq, Repr
 
 def Fits (prediction : Fate) (data : List Fate) : Prop :=
   ∀ result ∈ data, prediction = result

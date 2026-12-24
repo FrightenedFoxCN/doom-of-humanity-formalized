@@ -1,0 +1,6 @@
+name = "doomsday"
+defaultTargets = ["Doom"]
+
+[[lean_lib]]
+name = "Doom"
+globs = ["Doom", "Doom.+"]
