@@ -1,0 +1,61 @@
+name: Replicate the failure
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  referee:
+    name: Verify every tape without reading the paper
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Give the referee only the proofs, fixtures and protocol
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*.lean
+            /Doom/
+            /lakefile.toml
+            /lake-manifest.json
+            /lean-toolchain
+            /night/check.py
+            /night/frozen.txt
+            /night/REGISTRATION.md
+      - name: Confirm the double blind
+        run: |
+          test ! -e night/Overnight.pdf
+          test ! -e night/Overnight.typ
+          test ! -e PAPER.md
+          test ! -e REPORT.md
+      - name: Check the Lean library and replay its declarations
+        uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1
+        with:
+          auto-config: 'false'
+          build: 'true'
+          test: 'false'
+          lint: 'false'
+          use-github-cache: 'false'
+          use-mathlib-cache: 'false'
+          leanchecker: 'true'
+          leanchecker-args: '-v Doom'
+      - name: Insist that Lean reject the headline for the second tape
+        run: lake env lean Rejection.lean
+      - name: Require the registered forecast to fail exactly as published
+        run: python3 night/check.py --history --full
+      - name: Publish the result the badge leaves out
+        run: |
+          {
+            echo '### The forecast failed. This check passed.'
+            echo 'The model scored 12/12 on A and 4/12 on B. The unchanged baseline scored 9/12 on B.'
+            echo '```text'
+            lake env lean --run Replay.lean
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

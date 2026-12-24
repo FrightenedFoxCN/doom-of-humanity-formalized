@@ -51,6 +51,7 @@ The label spells B. Read the last word of the statement.
 
 ```sh
 lake env lean Review.lean
+lake env lean Rejection.lean
 lake env lean Audit.lean
 lake env leanchecker -v Doom
 python3 night/check.py --history --full
@@ -59,6 +60,8 @@ python3 night/check.py --history --full
 The original referee still counts [42 names](../Review.lean). The [new audit](../Audit.lean) visits the imported `Doom` modules, including generated theorem declarations. It rejects module axioms and theorem dependencies outside `propext`, `Quot.sound` and `Classical.choice`. The separate printer repeats that dependency check for its temporary declarations. The bundled `leanchecker` replays the library.
 
 The [Python check](check.py) uses Python 3.10+ and the standard library. It compares every Lean CSV row against a separate integer calculation, checks the periods and the imported module inventory, then exercises the printer. `--full` tests every cutoff. `--history` requires the full original Git history and checks the two commits, their order and their files. Omit `--history` in a source archive.
+
+The [rejection test](../Rejection.lean) requires Lean to reject a claim of perfect replication for a specific reason. A timeout, syntax error or unexpected proof fails the check. The [GitHub workflow](../.github/workflows/replication.yml) deliberately leaves the manuscript out of its working tree.
 
 ## What a green check covers
 
